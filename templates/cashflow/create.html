@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+{% load django_bootstrap5 %}
+{% load widget_tweaks %}
+
+{% block title %}
+  {% if '/edit/' in request.path %}
+    Редактирование записи | Cashflow
+  {% else %}
+    Добавление записи | Cashflow
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+      
+      <!-- Хлебные крошки -->
+      <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a href="{% url 'cashflow:index' %}" class="text-decoration-none">
+              <i class="fas fa-home me-1"></i>Главная
+            </a>
+          </li>
+          <li class="breadcrumb-item active">
+            {% if '/edit/' in request.path %}
+              Редактирование записи
+            {% else %}
+              Новая запись
+            {% endif %}
+          </li>
+        </ol>
+      </nav>
+      
+      <!-- Основная карточка -->
+      <div class="card border-0 shadow-lg fade-in">
+        <div class="card-header bg-white border-0 pt-4 pb-0">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle p-3" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+              <i class="fas fa-{% if '/edit/' in request.path %}edit{% else %}plus{% endif %} text-white fs-4"></i>
+            </div>
+            <div>
+              <h1 class="h2 fw-bold mb-1">
+                {% if '/edit/' in request.path %}
+                  Редактирование записи
+                {% else %}
+                  Добавление записи
+                {% endif %}
+              </h1>
+              <p class="text-muted mb-0">
+                {% if '/edit/' in request.path %}
+                  Измените данные записи
+                {% else %}
+                  Создайте новую финансовую запись
+                {% endif %}
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-body p-4">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Время создания -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">
+                <i class="far fa-calendar-alt me-2 text-primary"></i>Время создания
+              </label>
+              {{ form.created_at|add_class:"form-control" }}
+              {% if form.created_at.help_text %}
+                <small class="text-muted">{{ form.created_at.help_text }}</small>
+              {% endif %}
+            </div>
+            
+            <!-- Статус и Тип в две колонки -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">
+                  <i class="fas fa-chart-line me-2 text-primary"></i>Статус
+                </label>
+                {{ form.status|add_class:"form-select" }}
+              </div>
+              
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">
+                  <i class="fas fa-tag me-2 text-primary"></i>Тип
+                </label>
+                {{ form.type|add_class:"form-select" }}
+              </div>
+            </div>
+            
+            <!-- Категория и Подкатегория -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">
+                  <i class="fas fa-folder me-2 text-primary"></i>Категория
+                </label>
+                {{ form.category|add_class:"form-select" }}
+              </div>
+              
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">
+                  <i class="fas fa-subscript me-2 text-primary"></i>Подкатегория
+                </label>
+                {{ form.subcategory|add_class:"form-select" }}
+              </div>
+            </div>
+            
+            <!-- Сумма -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">
+                <i class="fas fa-coins me-2 text-primary"></i>Сумма
+              </label>
+              <div class="input-group">
+                {{ form.amount|add_class:"form-control" }}
+                <span class="input-group-text">₽</span>
+              </div>
+            </div>
+            
+            <!-- Комментарий -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">
+                <i class="fas fa-comment me-2 text-primary"></i>Комментарий
+              </label>
+              {{ form.comment|add_class:"form-control"|attr:"rows:3" }}
+              <small class="text-muted">Необязательное поле</small>
+            </div>
+            
+            <!-- Кнопки действий -->
+            <div class="d-flex gap-2 mt-4 pt-3 border-top">
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="fas fa-save me-2"></i>Сохранить
+              </button>
+              <a href="{% url 'cashflow:index' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-times me-2"></i>Отмена
+              </a>
+            </div>
+            
+          </form>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<style>
+  .fade-in {
+    animation: fadeIn 0.4s ease-in;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .form-control, .form-select {
+    border-radius: 10px;
+    border: 1px solid #dee2e6;
+    padding: 0.6rem 0.75rem;
+    transition: all 0.2s ease;
+  }
+  
+  .form-control:focus, .form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.15);
+  }
+  
+  .input-group-text {
+    border-radius: 10px;
+    background-color: #f8f9fa;
+  }
+  
+  .card {
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  
+  .btn {
+    border-radius: 10px;
+    padding: 0.6rem 1.2rem;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(13,110,253,0.3);
+  }
+  
+  .btn-outline-secondary:hover {
+    transform: translateY(-1px);
+  }
+  
+  .breadcrumb {
+    background: transparent;
+    padding: 0;
+  }
+  
+  @media (max-width: 768px) {
+    .card-body {
+      padding: 1.5rem !important;
+    }
+    
+    .h2 {
+      font-size: 1.5rem;
+    }
+    
+    .rounded-circle {
+      width: 45px !important;
+      height: 45px !important;
+    }
+    
+    .rounded-circle i {
+      font-size: 1.2rem !important;
+    }
+  }
+</style>
+
+<!-- Ваши скрипты остались без изменений -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+$(document).ready(function () {
+    const csrftoken = getCookie('csrftoken');
+    
+    function loadCategories(typeId, selectedCategoryId) {
+        if (!typeId) return;
+        
+        $.ajax({
+            url: "{% url 'cashflow:ajax_load_categories' %}",
+            data: {"type_id": typeId},
+            type: "GET",
+            beforeSend: function(xhr) {
+                xhr.setRequestHeader("X-CSRFToken", csrftoken);
+            },
+            success: function (data) {
+                $("#id_category").html('<option value="">Выберите категорию</option>');
+                $.each(data, function (index, category) {
+                    var selected = (category.id == selectedCategoryId) ? 'selected' : '';
+                    $("#id_category").append('<option value="' + category.id + '" ' + selected + '>' + category.title + '</option>');
+                });
+                if (selectedCategoryId) {
+                    loadSubcategories(selectedCategoryId, {{ object.subcategory.id|default:'null' }});
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("Ошибка загрузки категорий:", error);
+            }
+        });
+    }
+    
+    function loadSubcategories(categoryId, selectedSubcategoryId) {
+        if (!categoryId) return;
+        
+        $.ajax({
+            url: "{% url 'cashflow:ajax_load_subcategories' %}",
+            data: {"category_id": categoryId},
+            type: "GET",
+            beforeSend: function(xhr) {
+                xhr.setRequestHeader("X-CSRFToken", csrftoken);
+            },
+            success: function (data) {
+                $("#id_subcategory").html('<option value="">Выберите подкатегорию</option>');
+                $.each(data, function (index, subcategory) {
+                    var selected = (subcategory.id == selectedSubcategoryId) ? 'selected' : '';
+                    $("#id_subcategory").append('<option value="' + subcategory.id + '" ' + selected + '>' + subcategory.title + '</option>');
+                });
+            },
+            error: function(xhr, status, error) {
+                console.error("Ошибка загрузки подкатегорий:", error);
+            }
+        });
+    }
+    
+    $("#id_type").change(function () {
+        var typeId = $(this).val();
+        if (typeId) {
+            loadCategories(typeId, null);
+        } else {
+            $("#id_category").html('<option value="">Выберите категорию</option>');
+            $("#id_subcategory").html('<option value="">Выберите подкатегорию</option>');
+        }
+    });
+    
+    $("#id_category").change(function () {
+        var categoryId = $(this).val();
+        if (categoryId) {
+            loadSubcategories(categoryId, null);
+        } else {
+            $("#id_subcategory").html('<option value="">Выберите подкатегорию</option>');
+        }
+    });
+    
+    {% if '/edit/' in request.path and object %}
+        var typeId = $("#id_type").val();
+        var categoryId = {{ object.category.id|default:'null' }};
+        if (typeId && categoryId) {
+            setTimeout(function() {
+                loadCategories(typeId, categoryId);
+            }, 100);
+        }
+    {% endif %}
+});
+</script>
+{% endblock %}

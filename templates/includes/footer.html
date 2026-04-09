@@ -1,0 +1,82 @@
+<footer class="bg-dark text-light py-5 mt-auto">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-3 mb-md-0">
+        <h5 class="mb-3 text-white">💰 Cashflow</h5>
+        <p class="text-light-emphasis small">Управляйте своими финансами легко и просто.</p>
+      </div>
+      
+      <div class="col-md-4 mb-3 mb-md-0">
+        <h5 class="mb-3 text-white">Навигация</h5>
+        <ul class="list-unstyled small">
+          <li class="mb-2">
+            <a href="{% url 'cashflow:index' %}" class="text-light text-decoration-none">
+              Главная
+            </a>
+          </li>
+          {% if user.is_authenticated %}
+            <li class="mb-2">
+              <a href="{% url 'cashflow:create_record' %}" class="text-light text-decoration-none">
+                Создать запись
+              </a>
+            </li>
+            <li class="mb-2">
+              <a href="{% url 'cashflow:type' %}" class="text-light text-decoration-none">
+                Управление справочником
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+      
+      <div class="col-md-4">
+        <h5 class="mb-3 text-white">Контакты</h5>
+        <ul class="list-unstyled small">
+          <li class="mb-2">
+            <a href="#" class="text-light text-decoration-none">
+              📧 support@cashflow.ru
+            </a>
+          </li>
+          <li class="mb-2">
+            <a href="#" class="text-light text-decoration-none">
+              📱 Telegram
+            </a>
+          </li>
+          <li class="mb-2">
+            <a href="#" class="text-light text-decoration-none">
+              💬 GitHub
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    
+    <hr class="bg-secondary mt-4">
+    
+    <div class="text-center">
+      <small class="text-light-emphasis">© {% now "Y" %} Cashflow. Все права защищены.</small>
+    </div>
+  </div>
+</footer>
+
+<style>
+  /* Ссылки при наведении */
+  footer a {
+    transition: all 0.2s ease;
+    opacity: 0.8;
+  }
+  
+  footer a:hover {
+    opacity: 1;
+    color: #ffc107 !important; /* Золотистый цвет при наведении */
+    text-decoration: underline !important;
+    transform: translateX(5px);
+    display: inline-block;
+  }
+  
+  /* Альтернативный вариант - белый цвет при наведении */
+  .hover-light:hover {
+    color: #ffffff !important;
+    opacity: 1;
+  }
+</style>

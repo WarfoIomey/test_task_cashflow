@@ -1,0 +1,124 @@
+{% load static %}
+
+<header>
+  <nav class="navbar navbar-expand-lg bg-dark text-light" style="background-color: #212529 !important;">
+    <div class="container">
+      <a class="navbar-brand text-white fw-bold" href="{% url 'cashflow:index' %}">
+        💰 Cashflow
+      </a>
+      
+      <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-2">
+          {% if user.is_authenticated %}
+            <li class="nav-item">
+              <form method="get" action="{% url 'cashflow:create_record' %}">
+                <button type="submit" class="btn btn-outline-light w-100">
+                  ➕ Создать запись
+                </button>
+              </form>
+            </li>
+            
+            {% if '/type/' in request.path %}
+              <li class="nav-item">
+                <form method="get" action="{% url 'cashflow:create_status' %}">
+                  <button type="submit" class="btn btn-outline-light w-100">
+                    Создать статус
+                  </button>
+                </form>
+              </li>
+              <li class="nav-item">
+                <form method="get" action="{% url 'cashflow:create_type' %}">
+                  <button type="submit" class="btn btn-outline-light w-100">
+                    Создать тип
+                  </button>
+                </form>
+              </li>
+              <li class="nav-item">
+                <form method="get" action="{% url 'cashflow:status' %}">
+                  <button type="submit" class="btn btn-outline-light w-100">
+                    Список статусов
+                  </button>
+                </form>
+              </li>
+            {% endif %}
+            
+            <li class="nav-item">
+              <form method="get" action="{% url 'cashflow:type' %}">
+                <button type="submit" class="btn btn-outline-light w-100">
+                  ⚙️ Управление справочником
+                </button>
+              </form>
+            </li>
+            
+            <li class="nav-item">
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger w-100">
+                  🚪 Выйти
+                </button>
+              </form>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <form method="get" action="{% url 'login' %}">
+                <button type="submit" class="btn btn-outline-light w-100">
+                  🔐 Войти
+                </button>
+              </form>
+            </li>
+            <li class="nav-item">
+              <form method="get" action="{% url 'registration' %}">
+                <button type="submit" class="btn btn-light text-dark w-100">
+                  📝 Регистрация
+                </button>
+              </form>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<style>
+  /* Стили для темного header */
+  .navbar-nav {
+    gap: 0.5rem;
+  }
+  
+  .btn-outline-light {
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  
+  .btn-outline-light:hover {
+    transform: translateY(-1px);
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #000;
+  }
+  
+  .btn-outline-danger:hover {
+    transform: translateY(-1px);
+  }
+  
+  .btn-light:hover {
+    transform: translateY(-1px);
+  }
+  
+  /* Адаптивность */
+  @media (max-width: 768px) {
+    .navbar-nav {
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    
+    .btn {
+      width: 100%;
+    }
+  }
+</style>

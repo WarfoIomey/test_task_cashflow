@@ -1,0 +1,116 @@
+{% load static %}
+
+<div class="card border-0 shadow-sm hover-card h-100">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="rounded-circle p-2 d-flex align-items-center justify-content-center" 
+             style="width: 45px; height: 45px; background: linear-gradient(135deg, #667eea, #764ba2);">
+          <i class="fas fa-{% if '/type/' in request.path %}tag{% else %}chart-line{% endif %} text-white fs-5"></i>
+        </div>
+        <h5 class="card-title fw-bold mb-0">{{ item.title }}</h5>
+      </div>
+      
+      <div class="dropdown">
+        <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+          <i class="fas fa-ellipsis-v fs-5"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li>
+            <a class="dropdown-item" href="
+              {% if '/type/' in request.path %}
+                {% url 'cashflow:type_detail' item.id %}
+              {% else %}
+                {% url 'cashflow:status_detail' item.id %}
+              {% endif %}">
+              <i class="fas fa-eye me-2"></i>Просмотр
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="
+              {% if '/type/' in request.path %}
+                {% url 'cashflow:edit_type' item.id %}
+              {% else %}
+                {% url 'cashflow:edit_status' item.id %}
+              {% endif %}">
+              <i class="fas fa-edit me-2"></i>Редактировать
+            </a>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <a class="dropdown-item text-danger" href="
+              {% if '/type/' in request.path %}
+                {% url 'cashflow:delete_type' item.id %}
+              {% else %}
+                {% url 'cashflow:delete_status' item.id %}
+              {% endif %}">
+              <i class="fas fa-trash me-2"></i>Удалить
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    
+    {% if item.description %}
+      <p class="card-text text-muted mb-3">
+        {{ item.description|truncatewords:15 }}
+      </p>
+    {% else %}
+      <p class="card-text text-muted fst-italic mb-3">
+        Нет описания
+      </p>
+    {% endif %}
+    
+    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+      <a href="
+        {% if '/type/' in request.path %}
+          {% url 'cashflow:type_detail' item.id %}
+        {% else %}
+          {% url 'cashflow:status_detail' item.id %}
+        {% endif %}" 
+         class="btn btn-sm btn-outline-primary">
+        Подробнее
+        <i class="fas fa-arrow-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hover-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+  
+  .hover-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.1) !important;
+  }
+  
+  .dropdown-item i {
+    width: 20px;
+  }
+  
+  .rounded-circle {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  
+  @media (max-width: 768px) {
+    .card-body {
+      padding: 1rem !important;
+    }
+    
+    .rounded-circle {
+      width: 35px !important;
+      height: 35px !important;
+    }
+    
+    .rounded-circle i {
+      font-size: 1rem !important;
+    }
+    
+    h5 {
+      font-size: 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if "/type/" in request.path %}
+    Типы операций | Cashflow
+  {% else %}
+    Статусы операций | Cashflow
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="display-6 fw-bold mb-2">
+        {% if "/type/" in request.path %}
+          📋 Типы операций
+        {% else %}
+          📊 Статусы операций
+        {% endif %}
+      </h1>
+      <p class="text-muted mb-0">
+        {% if "/type/" in request.path %}
+          Управление типами финансовых операций
+        {% else %}
+          Управление статусами финансовых операций
+        {% endif %}
+      </p>
+    </div>
+    <a href="
+      {% if "/type/" in request.path %}
+        {% url 'cashflow:create_type' %}
+      {% else %}
+        {% url 'cashflow:create_status' %}
+      {% endif %}" 
+      class="btn btn-primary">
+      <i class="fas fa-plus me-2"></i>Создать
+      {% if "/type/" in request.path %}тип{% else %}статус{% endif %}
+    </a>
+  </div>
+  {% if page_obj %}
+    <div class="row g-3">
+      {% for item in page_obj %}
+        <div class="col-md-6 col-lg-4">
+          <div class="item-wrapper" style="animation-delay: {{ forloop.counter0|add:1|stringformat:'s' }}0ms">
+            {% include "includes/item_card.html" %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    
+    <div class="mt-5">
+      {% include "includes/paginator.html" %}
+    </div>
+  {% else %}
+    <div class="text-center py-5 my-5">
+      <div class="empty-state">
+        <div class="mb-4">
+          <i class="fas fa-folder-open display-1 text-muted"></i>
+        </div>
+        <h3 class="text-muted mb-3">
+          Нет {% if "/type/" in request.path %}типов{% else %}статусов{% endif %}
+        </h3>
+        <p class="text-secondary mb-4">
+          У вас пока нет ни одного {% if "/type/" in request.path %}типа{% else %}статуса{% endif %}.<br>
+          Создайте первый, чтобы начать работу.
+        </p>
+        <a href="
+          {% if "/type/" in request.path %}
+            {% url 'cashflow:create_type' %}
+          {% else %}
+            {% url 'cashflow:create_status' %}
+          {% endif %}" 
+          class="btn btn-primary btn-lg">
+          <i class="fas fa-plus me-2"></i>Создать {% if "/type/" in request.path %}тип{% else %}статус{% endif %}
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+  .fade-in {
+    animation: fadeIn 0.4s ease-in;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .stats-card {
+    transition: all 0.2s ease;
+  }
+  
+  .stats-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+  }
+  
+  .item-wrapper {
+    animation: slideInUp 0.3s ease-out backwards;
+  }
+  
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .empty-state {
+    animation: fadeIn 0.5s ease-in;
+  }
+  
+  @media (max-width: 768px) {
+    .display-6 {
+      font-size: 1.5rem;
+    }
+    
+    .fs-3 {
+      font-size: 1.25rem !important;
+    }
+  }
+</style>
+{% endblock %}

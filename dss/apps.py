@@ -1,0 +1,10 @@
+from django.apps import AppConfig
+
+
+class DssConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'dss'
+    verbose_name = "Движение денежный средств"
+
+    def ready(self):
+        import dss.signals

@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  Лента записей | Cashflow
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="display-6 fw-bold mb-2">📊 Лента записей</h1>
+      <p class="text-muted mb-0">Все ваши финансовые операции</p>
+    </div>
+    <div class="d-flex gap-2">
+      <div class="btn-group" role="group">
+        <button type="button" class="btn btn-outline-secondary active" id="gridViewBtn" onclick="setView('grid')">
+          <i class="fas fa-th"></i>
+        </button>
+        <button type="button" class="btn btn-outline-secondary" id="listViewBtn" onclick="setView('list')">
+          <i class="fas fa-list"></i>
+        </button>
+      </div>
+      
+      <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+        <i class="fas fa-filter"></i> Фильтры
+        {% if request.GET %}
+          <span class="badge bg-danger ms-1">!</span>
+        {% endif %}
+      </button>
+      <a href="{% url 'cashflow:create_record' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Создать
+      </a>
+    </div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="text-muted small">Всего записей</div>
+        <div class="fs-3 fw-bold">{{ page_obj.paginator.count }}</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="text-muted small">Доходы</div>
+        <div class="fs-3 fw-bold text-success">+{{ user.get_total_income|default:"0"|floatformat:0 }} ₽</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="text-muted small">Расходы</div>
+        <div class="fs-3 fw-bold text-danger">-{{ user.get_total_expense|default:"0"|floatformat:0 }} ₽</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="text-muted small">Баланс</div>
+        <div class="fs-3 fw-bold {% if user.balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+          {{ user.balance|default:"0"|floatformat:0 }} ₽
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="collapse {% if request.GET %}show{% endif %}" id="filterCollapse">
+    <form method="get" class="mb-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+          <h5 class="mb-0 fw-semibold">🔍 Фильтры</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6 col-lg-3">
+              <label class="form-label fw-semibold small text-secondary">📅 Дата с</label>
+              {{ form.start_date }}
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <label class="form-label fw-semibold small text-secondary">📅 Дата по</label>
+              {{ form.end_date }}
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <label class="form-label fw-semibold small text-secondary">🔄 Статус</label>
+              {{ form.status }}
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <label class="form-label fw-semibold small text-secondary">🏷️ Тип</label>
+              {{ form.type }}
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <label class="form-label fw-semibold small text-secondary">📂 Категория</label>
+              {{ form.category }}
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <label class="form-label fw-semibold small text-secondary">📁 Подкатегория</label>
+              {{ form.subcategory }}
+            </div>
+            <div class="col-md-6 col-lg-3 d-flex gap-2">
+              <button type="submit" class="btn btn-primary flex-grow-1">
+                <i class="fas fa-search"></i> Применить
+              </button>
+              <a href="{% url 'cashflow:index' %}" class="btn btn-outline-secondary flex-grow-1">
+                <i class="fas fa-undo-alt"></i> Сброс
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  {% if request.GET %}
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <span class="text-muted small">Активные фильтры:</span>
+      {% for key, value in request.GET.items %}
+        {% if key != 'page' %}
+          <span class="badge bg-light text-dark border">
+            {{ key }}: {{ value }}
+            <a href="#" class="text-decoration-none ms-1" onclick="removeFilter('{{ key }}')">&times;</a>
+          </span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% if page_obj %}
+    <div class="row g-4" id="recordsContainer">
+      {% for record in page_obj %}
+        <div class="col-md-6 col-lg-4 record-item">
+          {% include "includes/record_card_grid.html" %}
+        </div>
+      {% endfor %}
+    </div>
+    
+    {% include "includes/paginator.html" %}
+  {% else %}
+    <div class="text-center py-5">
+      <i class="fas fa-inbox display-1 text-muted"></i>
+      <h4 class="mt-3">Нет записей</h4>
+      <p class="text-muted">Создайте первую запись, чтобы начать</p>
+      <a href="{% url 'cashflow:create_record' %}" class="btn btn-primary mt-2">
+        <i class="fas fa-plus"></i> Создать запись
+      </a>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+  .fade-in {
+    animation: fadeIn 0.4s ease-in;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .record-item {
+    animation: scaleIn 0.3s ease-out backwards;
+    animation-delay: calc(var(--animation-order, 0) * 0.05s);
+  }
+  
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  
+  /* Переключатель вида */
+  .btn-group .btn {
+    transition: all 0.2s ease;
+  }
+  
+  .btn-group .btn.active {
+    background-color: #0d6efd;
+    color: white;
+  }
+  
+  /* Карточки статистики */
+  .card.shadow-sm {
+    transition: all 0.2s ease;
+  }
+  
+  .card.shadow-sm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+  }
+  
+  @media (max-width: 768px) {
+    .display-6 {
+      font-size: 1.5rem;
+    }
+    
+    .fs-3 {
+      font-size: 1.25rem !important;
+    }
+  }
+</style>
+
+<script>
+function removeFilter(key) {
+  const url = new URL(window.location.href);
+  url.searchParams.delete(key);
+  window.location.href = url.toString();
+}
+
+function setView(view) {
+  localStorage.setItem('recordsView', view);
+  updateView();
+}
+
+function updateView() {
+  const view = localStorage.getItem('recordsView') || 'grid';
+  const container = document.getElementById('recordsContainer');
+  const gridBtn = document.getElementById('gridViewBtn');
+  const listBtn = document.getElementById('listViewBtn');
+  
+  if (view === 'grid') {
+    container.classList.remove('list-view');
+    container.classList.add('row', 'g-4');
+    gridBtn.classList.add('active');
+    listBtn.classList.remove('active');
+  } else {
+    container.classList.add('list-view');
+    container.classList.remove('row', 'g-4');
+    gridBtn.classList.remove('active');
+    listBtn.classList.add('active');
+  }
+}
+
+// Применяем сохраненный вид при загрузке
+document.addEventListener('DOMContentLoaded', function() {
+  updateView();
+  
+  // Добавляем анимацию для карточек
+  const items = document.querySelectorAll('.record-item');
+  items.forEach((item, index) => {
+    item.style.setProperty('--animation-order', index);
+  });
+});
+</script>
+{% endblock %}
